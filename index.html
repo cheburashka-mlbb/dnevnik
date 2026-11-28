@@ -262,6 +262,9 @@ a{color:var(--accent)}
 .bkt b{font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkt small{color:var(--muted);font-size:.74rem}
 .ck-done input.in{text-decoration:line-through;color:var(--muted)}.ckb{width:20px;height:20px;flex:none;accent-color:var(--accent)}
 .tq{border-left:2px solid var(--line);padding-left:10px;margin:8px 0}
+.ysum{border-collapse:collapse;width:100%;font-size:.85rem}.ysum th{text-align:left;font-weight:600;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ysum td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.ysum .hn{position:static;min-width:140px}.ydim{color:var(--muted)}
+.ymon{display:inline-flex;gap:2px}.ym{width:20px;height:20px;border-radius:4px;border:1px solid var(--line);font-size:.62rem;display:inline-flex;align-items:center;justify-content:center;color:var(--fg)}
 .setup{max-width:460px;margin:8vh auto;display:grid;gap:14px}
 .setup .in{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
 </style>
@@ -301,7 +304,7 @@ function inp(value,ph,id,onInput,cls,type){const e=h('input',{class:'in '+(cls||
 let PREF={};try{PREF=JSON.parse(localStorage.getItem('dnevnik-pref')||'{}')}catch(e){}
 const S={settings:null,pages:[],entries:{},loaded:{},cur:null,db:null,uid:null,local:false,ready:false,dirty:false,
   hist:{undo:[],redo:[]},ui:{settings:false,newPage:false},focus:null,entSub:null,
-  view:{sec:{},stab:{},topic:{},pick:null,moodEdit:false,sfilter:'',newHue:90,phEdit:false,week:null,month:today().slice(0,7),date:today(),hideDone:false,open:{},note:{},noteOpen:false,tp:{},tfilter:'all',htab:'chores',nh:{per:'day',mode:'check',goal:1,unit:''},hEdit:null,tsl:null,bk:{},bfilter:'all',byear:new Date().getFullYear(),fieldsEdit:false,q:''}};
+  view:{sec:{},stab:{},topic:{},pick:null,moodEdit:false,sfilter:'',newHue:90,phEdit:false,week:null,month:today().slice(0,7),date:today(),hideDone:false,open:{},note:{},noteOpen:false,stab:'food',swho:'all',hyear:new Date().getFullYear(),tp:{},tfilter:'all',htab:'chores',nh:{per:'day',mode:'check',goal:1,unit:''},hEdit:null,tsl:null,bk:{},bfilter:'all',byear:new Date().getFullYear(),fieldsEdit:false,q:''}};
 const TYPES={goals:{name:'Цели',def:'Цели на жизнь',desc:'Сферы жизни и цели в каждой, с отметкой прогресса.'},
   plans:{name:'Планы',def:'Планы',desc:'Списки дел по срокам: неделя, месяц, год, «когда-нибудь».'},
   notes:{name:'Заметки',def:'Заметки',desc:'Свободные записи с названием и поиском.'},
@@ -309,6 +312,7 @@ const TYPES={goals:{name:'Цели',def:'Цели на жизнь',desc:'Сфе�
   study:{name:'Обучение',def:'План обучения',desc:'Цель курса, база тем с карточками и недельный трекер.'},
   deep:{name:'Увлечения',def:'Целеустремлённость',desc:'Темы, в которые хочется углубиться до уровня мини-эксперта: ступени, вопросы, источники.'},
   home:{name:'Дом',def:'Дом',desc:'Регулярные домашние дела без графиков, список дел, покупки и наблюдения.'},
+  shop:{name:'Покупки',def:'Покупки',desc:'Продукты (общий список с «Дом»), подарки, хотелки и другое.'},
   books:{name:'Книги',def:'Книжный трекер',desc:'Прочитанное и планы: цель на год, полки, оценки, впечатления и цитаты.'},
   day:{name:'День',def:'Мой день',desc:'Запись на каждую дату с полями, которые настраиваешь сама.'}};
 const ACC={blue:[255,.11,'Синий'],sage:[160,.075,'Шалфей'],plum:[330,.12,'Слива'],clay:[40,.115,'Глина'],graphite:[255,.02,'Графит']};
@@ -320,7 +324,7 @@ const page=()=>S.pages.find(p=>p.id===S.cur)||null;
 function visible(){const o=(S.settings&&S.settings.order)||[];const by=new Map(S.pages.map(p=>[p.id,p]));
   const a=o.map(i=>by.get(i)).filter(Boolean);for(const p of S.pages)if(!o.includes(p.id))a.push(p);return a.filter(p=>!p.archived)}
 function newPageData(type,title){const p={id:'p'+uidn(),type,title:title||TYPES[type].def,created:Date.now(),archived:false};
-  if(type==='goals')p.areas=[];if(type==='plans')p.groups=[];if(type==='tracker'){p.habits=[];p.marks={};p.vals={}}if(type==='books'){p.books=[];p.target=12}if(type==='deep')p.topics=[];if(type==='home'){p.habits=[];p.marks={};p.vals={};p.todos=[];p.shop=[];p.obs=''}
+  if(type==='goals')p.areas=[];if(type==='plans')p.groups=[];if(type==='tracker'){p.habits=[];p.marks={};p.vals={}}if(type==='books'){p.books=[];p.target=12}if(type==='deep')p.topics=[];if(type==='shop'){p.gifts=[];p.wish=[];p.other=[];p.food=[]}if(type==='home'){p.habits=[];p.marks={};p.vals={};p.todos=[];p.shop=[];p.obs=''}
   if(type==='study'){p.goal={result:'',deadline:'',hours:5,res:[]};p.weeks={}}
   if(type==='day')p.fields=[{id:'f1',label:'Настроение',kind:'scale'},{id:'f2',label:'Главное на сегодня',kind:'tasks'},
     {id:'f3',label:'Благодарность',kind:'long'},{id:'f4',label:'Как прошёл день',kind:'moments'}];if(type==='day')p.moods=clone(DEF_MOODS);
@@ -461,7 +465,7 @@ function tipBar(){const out=[];
 function noPage(){return h('div',{class:'empty'},h('b',{},'Страниц пока нет'),'Создай первую: цели, планы, трекер, заметки или записи по дням.',
   h('div',{class:'chips'},h('button',{class:'btn pri',onclick:()=>{S.ui.newPage=true;render()}},'+ Новая страница')))}
 function viewFor(p){switch(p.type){case'goals':return goalsView(p);case'plans':return plansView(p);case'notes':return notesView(p);
-  case'tracker':return trackerView(p);case'day':return dayView(p);case'study':return studyView(p);case'books':return booksView(p);case'deep':return deepView(p);case'home':return homeView(p)}return h('div',{},'Неизвестный тип страницы')}
+  case'tracker':return trackerView(p);case'day':return dayView(p);case'study':return studyView(p);case'books':return booksView(p);case'deep':return deepView(p);case'home':return homeView(p);case'shop':return shopView(p)}return h('div',{},'Неизвестный тип страницы')}
 function head(p,lead){return[inp(p.title,'Название страницы','ptitle',v=>{
     mutate(R.page(p.id),d=>{d.title=v},{typing:true});const b=document.querySelector('.nav button[data-id="'+p.id+'"] span');if(b)b.textContent=v||'Без названия'},'ptitle write'),
   h('p',{class:'lead'},lead)]}
@@ -646,6 +650,7 @@ function trackerView(p){const mo=S.view.month;const nd=daysIn(mo);const T=today(
   const cnt=p.habits.filter(hchart);
   if(p.type!=='home'&&cnt.length)out.push(h('div',{class:'sec'},h('div',{class:'sec-h'},h('b',{class:'write'},'График выполнения')),
     h('div',{class:'hcharts'},cnt.map(hb=>habitChart(p,hb,mo,T)))));
+  if(p.type!=='home')out.push(yearSummary(p));
   out.push(form);return out}
 
 /* ---------- habit charts (inline SVG) ---------- */
@@ -993,6 +998,71 @@ function homeView(p){const tab=S.view.htab||'chores';const open=k=>(p[k]||[]).fi
   if(tab==='todo'){out.push(checkList(p,'todos','Что нужно сделать, например: починить кран'));
     out.push(h('div',{class:'field',style:'margin-top:18px'},h('div',{class:'lab'},'Наблюдения'),ta(p.obs,'Что заметила: где пыль, что скоро кончится, что скрипит…','home-obs',v=>edit(p,d=>{d.obs=v}),'write')))}
   else out.push(checkList(p,'shop','Что купить'));
+  return out}
+
+/* ---------- yearly summary of habits ---------- */
+function yearStats(p,hb,Y,T){const g=hgoal(hb),last=Y+'-12-31'<T?Y+'-12-31':T;const first0=Y+'-01-01';
+  if(first0>T)return null;let first=null;
+  for(let d=first0;d<=last;d=addDays(d,1)){if(hv(p,hb,d)>0){first=d;break}}
+  if(!first)return{empty:true};
+  const mm=Array.from({length:12},()=>({n:0,met:0}));let n=0,met=0,sum=0,best=0,run=0;
+  if(hper(hb)==='day'){for(let d=first;d<=last;d=addDays(d,1)){const v=hv(p,hb,d);const m=+d.slice(5,7)-1;n++;mm[m].n++;sum+=v;
+      if(v>=g){met++;mm[m].met++;run++;if(run>best)best=run}else run=0}}
+  else{for(let ws=mondayOf(first);ws<=last;ws=addDays(ws,7)){const tot=weekSum(p,hb,ws);const dm=ws<first0?0:+ws.slice(5,7)-1;n++;mm[dm].n++;sum+=tot;
+      if(tot>=g){met++;mm[dm].met++;run++;if(run>best)best=run}else run=0}}
+  return{n,met,sum,best,mm,week:hper(hb)==='week'}}
+function yearSummary(p){const T=today();const CY=+T.slice(0,4);const Y=S.view.hyear||CY;
+  const u=hb=>hb.unit?' '+hb.unit:'';
+  const rows=p.habits.map(hb=>{const s=yearStats(p,hb,Y,T);
+    const nm=h('td',{class:'hn'},h('b',{},hb.name||'Без названия'),h('small',{class:'hd'},hdesc(hb)));
+    if(!s||s.empty)return h('tr',{},nm,h('td',{colspan:5,class:'ydim'},s?'Нет отметок за этот год':'Год ещё не начался'));
+    const pct=Math.round(s.met/s.n*100);const unit=s.week?'нед.':'дн.';
+    const tot=hmode(hb)==='count'?numTxt(s.sum)+u(hb):numTxt(s.sum)+' '+(s.week?'раз':'отм.');
+    const avg=hmode(hb)==='count'&&!s.week?' (в среднем '+numTxt(s.sum/s.n)+' в день)':'';
+    return h('tr',{},nm,h('td',{},s.met+' из '+s.n+' '+unit),h('td',{},h('b',{},pct+'%')),h('td',{},tot+avg),h('td',{},s.best+' '+unit),
+      h('td',{},h('span',{class:'ymon','aria-label':'По месяцам'},s.mm.map((m,i)=>{const pc=m.n?Math.round(m.met/m.n*100):null;
+        return h('span',{class:'ym',title:BMON[i]+': '+(pc==null?'нет данных':pc+'%'),style:pc==null?'':'background:color-mix(in srgb,var(--accent) '+Math.max(8,pc)+'%,transparent)'},BMON[i][0].toUpperCase())}))))});
+  return h('div',{class:'sec'},h('div',{class:'sec-h'},h('b',{class:'write'},'Итоги за год')),
+    h('div',{class:'tools'},h('button',{class:'btn sm','aria-label':'Предыдущий год',onclick:()=>{S.view.hyear=Y-1;rr()}},'←'),h('b',{style:'min-width:5ch;text-align:center'},String(Y)),
+      h('button',{class:'btn sm','aria-label':'Следующий год',onclick:()=>{S.view.hyear=Y+1;rr()}},'→'),
+      Y!==CY?h('button',{class:'btn quiet sm',onclick:()=>{S.view.hyear=CY;rr()}},'К текущему'):null),
+    h('div',{class:'tscroll'},h('table',{class:'ysum'},h('thead',{},h('tr',{},['Привычка','Выполнено','Процент','Всего','Лучшая серия','По месяцам'].map(x=>h('th',{},x)))),h('tbody',{},rows))),
+    h('p',{class:'status'},'Считается со дня первой отметки в году. Привычка выполнена за день или неделю, если достигнута цель. Цвет месяца тем гуще, чем больше выполнено.'))}
+
+/* ---------- purchases ---------- */
+const SHT=[['food','Продукты'],['gifts','Подарки'],['wish','Хотелки'],['other','Другое']];
+const homePage=()=>S.pages.find(x=>x.type==='home');
+const priceOf=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isFinite(x)?x:0};
+function richList(p,key,who){const items=p[key]||[];const nin=h('input',{class:'in',id:'rl-new-'+key,placeholder:who?'Что подарить':'Что хочется','aria-label':'Название'});
+  const win=who?h('input',{class:'in',id:'rl-who-'+key,placeholder:'Кому','aria-label':'Кому'}):null;
+  const add=()=>{const n=nin.value.trim();if(!n){nin.focus();return}const w=win?win.value.trim():'';act(p,d=>{L(d,key).push({id:'r'+uidn(),t:n,who:w,price:'',url:'',note:'',done:false})});S.focus='rl-new-'+key;render()};
+  [nin,win].forEach(i=>i&&i.addEventListener('keydown',e=>{if(e.key==='Enter')add()}));
+  const people=who?[...new Set(items.map(i=>(i.who||'').trim()).filter(Boolean))]:[];let fw=S.view.swho||'all';if(fw!=='all'&&!people.includes(fw))fw='all';
+  const shown=items.filter(i=>fw==='all'||(i.who||'').trim()===fw);
+  const sorted=[...shown.filter(i=>!i.done),...shown.filter(i=>i.done)];const open=shown.filter(i=>!i.done);const sum=open.reduce((s,i)=>s+priceOf(i.price),0);
+  const mod=(id,fn)=>edit(p,d=>{const x=(d[key]||[]).find(y=>y.id===id);if(x)fn(x)});
+  return h('div',{},h('div',{class:'tools',style:'max-width:640px'},nin,win,h('button',{class:'btn pri',onclick:add},'Добавить')),
+    people.length?h('div',{class:'chips'},[['all','Все'],...people.map(x=>[x,x])].map(([k,l])=>h('button',{class:'chip','aria-pressed':String(fw===k),onclick:()=>{S.view.swho=k;render()}},l))):null,
+    h('div',{class:'bk-list',style:'margin-top:10px;max-width:720px'},sorted.map(i=>h('div',{class:'bk'+(i.done?' ck-done':'')},
+      h('div',{class:'fedit'},chkb(i.done,v=>{act(p,d=>{const x=(d[key]||[]).find(y=>y.id===i.id);if(x)x.done=v});render()},(who?'Куплено: ':'Получено: ')+i.t),
+        inp(i.t,'Название','rl-'+i.id,v=>mod(i.id,x=>{x.t=v}),'grow'),
+        who?h('span',{style:'width:110px'},inp(i.who,'Кому','rw-'+i.id,v=>mod(i.id,x=>{x.who=v}),'date-in')):null,
+        h('span',{style:'width:80px'},inp(i.price,'Цена','rp-'+i.id,v=>mod(i.id,x=>{x.price=v}),'date-in')),
+        delb(()=>{act(p,d=>{d[key]=(d[key]||[]).filter(y=>y.id!==i.id)});toast('Удалено: '+i.t,true);render()},'Удалить: '+i.t)),
+      h('div',{class:'fedit'},inp(i.url,'Ссылка','ru-'+i.id,v=>mod(i.id,x=>{x.url=v}),'grow'),
+        okUrl(i.url)?h('a',{href:i.url.trim(),target:'_blank',rel:'noopener noreferrer',class:'btn quiet sm'},'Открыть'):null,
+        inp(i.note,'Заметка: размер, цвет, где видела','rn-'+i.id,v=>mod(i.id,x=>{x.note=v}),'grow'))))),
+    !items.length?h('p',{class:'status'},'Пока пусто'):h('p',{class:'status',style:'margin-top:10px'},'Осталось: '+open.length+(sum?'. Примерная сумма: '+numTxt(sum):'')))}
+function shopView(p){const tab=S.view.stab||'food';const hp=homePage();const fp=hp||p,fk=hp?'shop':'food';
+  const op=(pg,k)=>(pg[k]||[]).filter(i=>!i.done).length;
+  const cnt={food:op(fp,fk),gifts:op(p,'gifts'),wish:op(p,'wish'),other:op(p,'other')};
+  const out=head(p,'Продукты, подарки, хотелки и всё, что нужно купить, в одном месте.');
+  out.push(h('div',{class:'chips'},SHT.map(([k,l])=>h('button',{class:'chip','aria-pressed':String(tab===k),onclick:()=>{S.view.stab=k;render()}},l+' · '+cnt[k]))));
+  if(tab==='food'){out.push(h('p',{class:'status'},hp?'Этот список общий со вкладкой «Покупки» на странице «'+(hp.title||'Дом')+'»: отметки видны в обоих местах.':'Страницы «Дом» пока нет, поэтому список хранится здесь. Если создашь «Дом», продукты на нём станут общим списком.'));
+    out.push(checkList(fp,fk,'Что купить из продуктов'))}
+  else if(tab==='gifts')out.push(richList(p,'gifts',true));
+  else if(tab==='wish')out.push(richList(p,'wish',false));
+  else out.push(checkList(p,'other','Что ещё нужно'));
   return out}
 
 /* ---------- helpers for new features ---------- */
