@@ -265,6 +265,7 @@ a{color:var(--accent)}
 .ysum{border-collapse:collapse;width:100%;font-size:.85rem}.ysum th{text-align:left;font-weight:600;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .ysum td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.ysum .hn{position:static;min-width:140px}.ydim{color:var(--muted)}
 .ymon{display:inline-flex;gap:2px}.ym{width:20px;height:20px;border-radius:4px;border:1px solid var(--line);font-size:.62rem;display:inline-flex;align-items:center;justify-content:center;color:var(--fg)}
+.mxrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mxd{color:var(--muted);font-size:.8rem;width:3.4em}.mxa{min-width:6em}
 .setup{max-width:460px;margin:8vh auto;display:grid;gap:14px}
 .setup .in{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
 </style>
@@ -304,7 +305,7 @@ function inp(value,ph,id,onInput,cls,type){const e=h('input',{class:'in '+(cls||
 let PREF={};try{PREF=JSON.parse(localStorage.getItem('dnevnik-pref')||'{}')}catch(e){}
 const S={settings:null,pages:[],entries:{},loaded:{},cur:null,db:null,uid:null,local:false,ready:false,dirty:false,
   hist:{undo:[],redo:[]},ui:{settings:false,newPage:false},focus:null,entSub:null,
-  view:{sec:{},stab:{},topic:{},pick:null,moodEdit:false,sfilter:'',newHue:90,phEdit:false,week:null,month:today().slice(0,7),date:today(),hideDone:false,open:{},note:{},noteOpen:false,stab:'food',swho:'all',hyear:new Date().getFullYear(),tp:{},tfilter:'all',htab:'chores',nh:{per:'day',mode:'check',goal:1,unit:''},hEdit:null,tsl:null,bk:{},bfilter:'all',byear:new Date().getFullYear(),fieldsEdit:false,q:''}};
+  view:{sec:{},stab:{},topic:{},pick:null,moodEdit:false,sfilter:'',newHue:90,phEdit:false,week:null,month:today().slice(0,7),date:today(),hideDone:false,open:{},note:{},noteOpen:false,mxt:'rec',mxm:null,mxd:null,mxo:{},mxov:'month',stab:'food',swho:'all',hyear:new Date().getFullYear(),tp:{},tfilter:'all',htab:'chores',nh:{per:'day',mode:'check',goal:1,unit:''},hEdit:null,tsl:null,bk:{},bfilter:'all',byear:new Date().getFullYear(),fieldsEdit:false,q:''}};
 const TYPES={goals:{name:'Цели',def:'Цели на жизнь',desc:'Сферы жизни и цели в каждой, с отметкой прогресса.'},
   plans:{name:'Планы',def:'Планы',desc:'Списки дел по срокам: неделя, месяц, год, «когда-нибудь».'},
   notes:{name:'Заметки',def:'Заметки',desc:'Свободные записи с названием и поиском.'},
@@ -313,6 +314,7 @@ const TYPES={goals:{name:'Цели',def:'Цели на жизнь',desc:'Сфе�
   deep:{name:'Увлечения',def:'Целеустремлённость',desc:'Темы, в которые хочется углубиться до уровня мини-эксперта: ступени, вопросы, источники.'},
   home:{name:'Дом',def:'Дом',desc:'Регулярные домашние дела без графиков, список дел, покупки и наблюдения.'},
   shop:{name:'Покупки',def:'Покупки',desc:'Продукты (общий список с «Дом»), подарки, хотелки и другое.'},
+  money:{name:'Расходы',def:'Расходы',desc:'Траты по категориям, подписки, обзор месяца и года: куда уходят деньги.'},
   books:{name:'Книги',def:'Книжный трекер',desc:'Прочитанное и планы: цель на год, полки, оценки, впечатления и цитаты.'},
   day:{name:'День',def:'Мой день',desc:'Запись на каждую дату с полями, которые настраиваешь сама.'}};
 const ACC={blue:[255,.11,'Синий'],sage:[160,.075,'Шалфей'],plum:[330,.12,'Слива'],clay:[40,.115,'Глина'],graphite:[255,.02,'Графит']};
@@ -324,7 +326,7 @@ const page=()=>S.pages.find(p=>p.id===S.cur)||null;
 function visible(){const o=(S.settings&&S.settings.order)||[];const by=new Map(S.pages.map(p=>[p.id,p]));
   const a=o.map(i=>by.get(i)).filter(Boolean);for(const p of S.pages)if(!o.includes(p.id))a.push(p);return a.filter(p=>!p.archived)}
 function newPageData(type,title){const p={id:'p'+uidn(),type,title:title||TYPES[type].def,created:Date.now(),archived:false};
-  if(type==='goals')p.areas=[];if(type==='plans')p.groups=[];if(type==='tracker'){p.habits=[];p.marks={};p.vals={}}if(type==='books'){p.books=[];p.target=12}if(type==='deep')p.topics=[];if(type==='shop'){p.gifts=[];p.wish=[];p.other=[];p.food=[]}if(type==='home'){p.habits=[];p.marks={};p.vals={};p.todos=[];p.shop=[];p.obs=''}
+  if(type==='goals')p.areas=[];if(type==='plans')p.groups=[];if(type==='tracker'){p.habits=[];p.marks={};p.vals={}}if(type==='books'){p.books=[];p.target=12}if(type==='deep')p.topics=[];if(type==='money'){p.exp=[];p.subs=[];p.rev={}}if(type==='shop'){p.gifts=[];p.wish=[];p.other=[];p.food=[]}if(type==='home'){p.habits=[];p.marks={};p.vals={};p.todos=[];p.shop=[];p.obs=''}
   if(type==='study'){p.goal={result:'',deadline:'',hours:5,res:[]};p.weeks={}}
   if(type==='day')p.fields=[{id:'f1',label:'Настроение',kind:'scale'},{id:'f2',label:'Главное на сегодня',kind:'tasks'},
     {id:'f3',label:'Благодарность',kind:'long'},{id:'f4',label:'Как прошёл день',kind:'moments'}];if(type==='day')p.moods=clone(DEF_MOODS);
@@ -465,7 +467,7 @@ function tipBar(){const out=[];
 function noPage(){return h('div',{class:'empty'},h('b',{},'Страниц пока нет'),'Создай первую: цели, планы, трекер, заметки или записи по дням.',
   h('div',{class:'chips'},h('button',{class:'btn pri',onclick:()=>{S.ui.newPage=true;render()}},'+ Новая страница')))}
 function viewFor(p){switch(p.type){case'goals':return goalsView(p);case'plans':return plansView(p);case'notes':return notesView(p);
-  case'tracker':return trackerView(p);case'day':return dayView(p);case'study':return studyView(p);case'books':return booksView(p);case'deep':return deepView(p);case'home':return homeView(p);case'shop':return shopView(p)}return h('div',{},'Неизвестный тип страницы')}
+  case'tracker':return trackerView(p);case'day':return dayView(p);case'study':return studyView(p);case'books':return booksView(p);case'deep':return deepView(p);case'home':return homeView(p);case'shop':return shopView(p);case'money':return expView(p)}return h('div',{},'Неизвестный тип страницы')}
 function head(p,lead){return[inp(p.title,'Название страницы','ptitle',v=>{
     mutate(R.page(p.id),d=>{d.title=v},{typing:true});const b=document.querySelector('.nav button[data-id="'+p.id+'"] span');if(b)b.textContent=v||'Без названия'},'ptitle write'),
   h('p',{class:'lead'},lead)]}
@@ -670,7 +672,7 @@ function barsSvg(vals,goal,opt){const W=320,H=140,L=6,R_=6,T0=18,B=22;const n=va
     if(opt.val&&sh&&v>0)s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y(v)-3).toFixed(1)+'" text-anchor="middle" font-size="9" style="fill:var(--fg)">'+numTxt(v)+'</text>';
     const lb=opt.label_(i);if(lb)s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="9" style="fill:var(--muted)">'+esc(lb)+'</text>'});
   s+='<line x1="'+L+'" y1="'+y(goal).toFixed(1)+'" x2="'+(W-R_)+'" y2="'+y(goal).toFixed(1)+'" style="stroke:var(--fg)" stroke-opacity=".55" stroke-dasharray="4 3"/>';
-  s+='<text x="'+(W-R_)+'" y="'+(y(goal)-4).toFixed(1)+'" text-anchor="end" font-size="9" style="fill:var(--muted)">цель '+numTxt(goal)+'</text></svg>';return s}
+  s+='<text x="'+(W-R_)+'" y="'+(y(goal)-4).toFixed(1)+'" text-anchor="end" font-size="9" style="fill:var(--muted)">'+(opt.gl||'цель')+' '+numTxt(goal)+'</text></svg>';return s}
 function habitChart(p,hb,mo,T){const s=hStats(p,hb,mo,T);const g=hgoal(hb);const u=hb.unit?' '+hb.unit:'';const card=h('div',{class:'hchart'});
   let svg='',note='';const cm=T.slice(0,7),tdy=mo===cm?+T.slice(8):0;
   if(s.kind==='day'&&hmode(hb)==='check'&&g===1){
@@ -1064,6 +1066,126 @@ function shopView(p){const tab=S.view.stab||'food';const hp=homePage();const fp=
   else if(tab==='wish')out.push(richList(p,'wish',false));
   else out.push(checkList(p,'other','Что ещё нужно'));
   return out}
+
+/* ---------- expenses ---------- */
+const DEFMC=['Подписки','Продукты','Онлайн-магазин','Кошка','Другое'].map(n=>({id:n,name:n}));
+const DEFMP=['Мне','Маме','Сестре','Папе'].map(n=>({id:n,name:n}));
+const DEFMT=['Одежда','Подарки','Лекарства','Телефон','Билет','Маркетплейс','Корм'].map(n=>({id:n,name:n}));
+const MXD={c:DEFMC,p:DEFMP,t:DEFMT};
+const mxL=(p,k)=>p['m'+k]||MXD[k];
+const mxEnsure=d=>{if(!d.mc)d.mc=clone(DEFMC);if(!d.mp)d.mp=clone(DEFMP);if(!d.mt)d.mt=clone(DEFMT)};
+const mxCur=p=>p.cur||'€';
+const mxMoney=(p,x)=>(Math.round(x*100)/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' '+mxCur(p);
+const mxName=(list,id)=>{const x=list.find(y=>y.id===id);return x?x.name:''};
+const mxSel=(opts,val,fn,label,id)=>{const s=h('select',{class:'date-in',id,'aria-label':label},opts.map(([v,l])=>h('option',{value:v,selected:v===val},l)));s.addEventListener('change',()=>fn(s.value));return s};
+const mxNum=v=>{const x=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:0};
+const mxDel=(p,id)=>{act(p,d=>{d.exp=(d.exp||[]).filter(x=>x.id!==id)});toast('Запись удалена',true);render()};
+function mxListEd(p,key,title){const items=mxL(p,key);const k='m'+key;const ed=fn=>act(p,d=>{mxEnsure(d);fn(d)});
+  const nin=h('input',{class:'in',id:'mxl-new-'+key,placeholder:'Новое название','aria-label':'Новое название'});
+  const add=()=>{const n=nin.value.trim();if(!n){nin.focus();return}const id='x'+uidn();ed(d=>{d[k].push({id,name:n})});S.focus='mxl-new-'+key;render()};
+  nin.addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+  return h('div',{class:'field'},h('div',{class:'lab'},title),
+    items.map(it=>h('div',{class:'fedit'},inp(it.name,'Название','mxl-'+key+'-'+it.id,v=>edit(p,d=>{mxEnsure(d);const x=d[k].find(y=>y.id===it.id);if(x)x.name=v})),
+      delb(()=>{ed(d=>{d[k]=d[k].filter(y=>y.id!==it.id);(d.exp||[]).forEach(e=>{if(key==='t')e.tg=(e.tg||[]).filter(z=>z!==it.id);if(key==='p'&&e.w===it.id)e.w='';if(key==='c'&&e.c===it.id)e.c=''})});toast('Удалено: '+it.name,true);render()},'Удалить: '+it.name))),
+    h('div',{class:'tools'},nin,h('button',{class:'btn sm',onclick:add},'Добавить')))}
+function mxTagChips(p,sel,toggle){return h('div',{class:'chips',style:'margin-top:0'},mxL(p,'t').map(t=>h('button',{type:'button',class:'chip','aria-pressed':String(sel.includes(t.id)),onclick:()=>toggle(t.id)},t.name)))}
+function mxRecords(p,mo){
+  const cats=mxL(p,'c'),ppl=mxL(p,'p');
+  const dr=S.view.mxd||(S.view.mxd={c:cats[0]?cats[0].id:'',w:'',tg:[],d:''});
+  const date=h('input',{type:'date',class:'date-in',value:dr.d||(mo===today().slice(0,7)?today():mo+'-01'),'aria-label':'Дата'});date.addEventListener('change',()=>{dr.d=date.value});
+  const amt=h('input',{class:'in',id:'mx-a',inputmode:'decimal',placeholder:'Сумма, '+mxCur(p),'aria-label':'Сумма',style:'max-width:150px'});
+  const note=h('input',{class:'in',id:'mx-n',placeholder:'Что купила (необязательно)','aria-label':'Что купила'});
+  const add=()=>{const a=mxNum(amt.value);if(!(a>0)){amt.focus();toast('Впиши сумму числом');return}
+    mxAdd(p,{d:date.value||today(),a,c:dr.c,w:dr.w,tg:[...dr.tg],t:note.value.trim()});dr.d=date.value;dr.tg=[];S.focus='mx-a';render()};
+  [amt,note].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')add()}));
+  const out=[h('div',{class:'field',style:'max-width:720px'},h('div',{class:'lab'},'Новая трата'),
+    h('div',{class:'tools'},amt,date),
+    h('div',{class:'tools',style:'margin-top:8px'},h('label',{class:'status'},'Категория ',mxSel(cats.map(c=>[c.id,c.name]),dr.c,v=>{dr.c=v},'Категория','mx-c')),
+      h('label',{class:'status'},'Для кого ',mxSel([['','—'],...ppl.map(c=>[c.id,c.name])],dr.w,v=>{dr.w=v},'Для кого','mx-w'))),
+    h('div',{class:'lab',style:'margin-top:10px'},'Теги'),mxTagChips(p,dr.tg,id=>{const i=dr.tg.indexOf(id);i>=0?dr.tg.splice(i,1):dr.tg.push(id);S.view.mxkeep={a:amt.value,n:note.value};render()}),
+    h('div',{class:'tools',style:'margin-top:8px'},note,h('button',{class:'btn pri',onclick:add},'Добавить')))];
+  const keep=S.view.mxkeep;if(keep){amt.value=keep.a||'';note.value=keep.n||'';S.view.mxkeep=null}
+  const list=(p.exp||[]).filter(e=>(e.d||'').slice(0,7)===mo).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+  const total=list.reduce((s,e)=>s+(+e.a||0),0);
+  out.push(h('p',{class:'status',style:'margin-top:14px'},list.length?'За месяц: '+mxMoney(p,total)+', записей: '+list.length:'В этом месяце записей пока нет'));
+  const open=S.view.mxo||(S.view.mxo={});
+  out.push(h('div',{class:'bk-list'},list.map(e=>{const isOpen=!!open[e.id];const mod=fn=>edit(p,d=>{const x=(d.exp||[]).find(y=>y.id===e.id);if(x)fn(x)});const upd=fn=>{act(p,d=>{const x=(d.exp||[]).find(y=>y.id===e.id);if(x)fn(x)});render()};
+    const row=h('div',{class:'bk'},h('div',{class:'mxrow'},h('span',{class:'mxd'},(e.d||'').slice(8)+'.'+(e.d||'').slice(5,7)),h('b',{class:'mxa'},mxMoney(p,+e.a||0)),
+      h('span',{class:'bk-badges',style:'max-width:none;justify-content:flex-start;flex:1'},h('span',{class:'badge st-done'},mxName(cats,e.c)||'Без категории'),e.w?h('span',{class:'badge'},'для: '+mxName(ppl,e.w)):null,
+        (e.tg||[]).map(t=>mxName(mxL(p,'t'),t)).filter(Boolean).map(n=>h('span',{class:'badge'},n))),
+      h('button',{class:'icon neutral','aria-label':'Изменить запись','aria-expanded':String(isOpen),onclick:()=>{open[e.id]=!isOpen;render()}},'✎'),delb(()=>mxDel(p,e.id),'Удалить запись')),
+      e.t&&!isOpen?h('p',{class:'bk-snip',style:'margin:4px 0 0'},e.t):null);
+    if(isOpen){const d2=h('input',{type:'date',class:'date-in',value:e.d||'','aria-label':'Дата'});d2.addEventListener('change',()=>upd(x=>{x.d=d2.value}));
+      const a2=h('input',{class:'date-in',inputmode:'decimal',value:e.a||'','aria-label':'Сумма',style:'width:110px'});a2.addEventListener('change',()=>upd(x=>{x.a=mxNum(a2.value)}));
+      row.append(h('div',{class:'meta bk-meta'},h('label',{},'Дата ',d2),h('label',{},'Сумма ',a2),
+        h('label',{},'Категория ',mxSel(cats.map(c=>[c.id,c.name]),e.c,v=>upd(x=>{x.c=v}),'Категория')),
+        h('label',{},'Для кого ',mxSel([['','—'],...ppl.map(c=>[c.id,c.name])],e.w||'',v=>upd(x=>{x.w=v}),'Для кого'))),
+        mxTagChips(p,e.tg||[],id=>upd(x=>{const a=L(x,'tg');const i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id)})),
+        h('div',{class:'field',style:'margin-top:8px'},inp(e.t,'Что купила','mxn-'+e.id,v=>mod(x=>{x.t=v}))))}
+    return row})));
+  return out}
+function mxBars(p,rows,total){const mx=Math.max(1,...rows.map(r=>r[1]));
+  return rows.length?rows.map(([n,v])=>h('div',{class:'gbar'},h('span',{class:'gn'},n),h('div',{class:'gt'},h('div',{style:'width:'+(v/mx*100)+'%'})),h('b',{style:'white-space:nowrap'},mxMoney(p,v)+(total?' · '+Math.round(v/total*100)+'%':'')))):h('p',{class:'status',style:'margin:0'},'Нет данных')}
+function mxOverview(p,mo){const year=S.view.mxov==='year';const T=today();const pre=year?mo.slice(0,4):mo;
+  const list=(p.exp||[]).filter(e=>(e.d||'').startsWith(pre));const total=list.reduce((s,e)=>s+(+e.a||0),0);
+  const cats=mxL(p,'c'),ppl=mxL(p,'p'),tags=mxL(p,'t');
+  const by=(ids,f)=>{const m=new Map();list.forEach(e=>f(e).forEach(k=>m.set(k,(m.get(k)||0)+(+e.a||0))));return m};
+  const cm=by(0,e=>[e.c||'']),pm=by(0,e=>[e.w||'']),tm=by(0,e=>(e.tg||[]).length?e.tg:[]);
+  const rowsOf=(m,defs,none)=>[...defs.map(d=>[d.name,m.get(d.id)||0]),[none,m.get('')||0]].filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+  const cr=rowsOf(cm,cats,'Без категории'),pr=rowsOf(pm,ppl,'Не указано'),tr=rowsOf(tm,tags,'');
+  const out=[h('div',{class:'chips'},[['month','Месяц'],['year','Год']].map(([k,l])=>h('button',{class:'chip','aria-pressed':String((S.view.mxov||'month')===k),onclick:()=>{S.view.mxov=k;render()}},l)))];
+  if(!list.length){out.push(h('p',{class:'status'},'За этот период трат пока нет. Они появятся здесь, когда ты их запишешь.'));return out}
+  const prevKey=year?String(+mo.slice(0,4)-1):shiftMonth(mo,-1);const prevTot=(p.exp||[]).filter(e=>(e.d||'').startsWith(prevKey)).reduce((s,e)=>s+(+e.a||0),0);
+  const days=year?(mo.slice(0,4)===T.slice(0,4)?Math.max(1,Math.round((parseD(T)-parseD(T.slice(0,4)+'-01-01'))/864e5)+1):365):(mo===T.slice(0,7)?+T.slice(8):daysIn(mo));
+  const tiles=[[mxMoney(p,total),year?'за год':'за месяц'],[mxMoney(p,total/days),'в день в среднем'],[String(list.length),'записей'],
+    [prevTot?((total>=prevTot?'+':'−')+Math.round(Math.abs(total-prevTot)/prevTot*100)+'%'):'–','к '+(year?'прошлому году':'прошлому месяцу')]];
+  out.push(h('div',{class:'tiles'},tiles.map(([v,l])=>h('div',{class:'tile'},h('b',{style:'font-size:1.15rem'},v),h('span',{},l)))));
+  if(!year&&+p.budget>0){const pc=total/p.budget*100;out.push(h('div',{class:'bk-goal'},h('div',{class:'bk-bar',role:'progressbar','aria-valuenow':Math.round(pc),'aria-valuemin':0,'aria-valuemax':100,'aria-label':'Бюджет месяца'},h('div',{style:'width:'+Math.min(100,pc)+'%'+(pc>100?';background:#d64545':'')})),
+    h('span',{},'Бюджет: '+mxMoney(p,total)+' из '+mxMoney(p,+p.budget)+(pc>100?' (превышен)':''))))}
+  if(cr.length){const t=cr[0];out.push(h('p',{class:'status'},'Больше всего ушло на «'+t[0]+'»: '+mxMoney(p,t[1])+' ('+Math.round(t[1]/total*100)+'% всех трат).'))}
+  const vals=year?Array.from({length:12},(_,i)=>list.filter(e=>+e.d.slice(5,7)===i+1).reduce((s,e)=>s+(+e.a||0),0)):Array.from({length:daysIn(mo)},(_,i)=>list.filter(e=>+e.d.slice(8)===i+1).reduce((s,e)=>s+(+e.a||0),0));
+  const avg=year?total/Math.max(1,(mo.slice(0,4)===T.slice(0,4)?+T.slice(5,7):12)):total/days;
+  const ch=h('div',{class:'hchart',style:'margin:12px 0'});
+  ch.innerHTML='<div class="hc-h"><b>'+(year?'Траты по месяцам':'Траты по дням')+'</b><small>'+esc(year?mo.slice(0,4):monthName(mo))+'</small></div><div class="hc-svg">'+barsSvg(vals,avg,{label:'Траты',gl:'в среднем',shown:()=>true,mark:()=>false,val:year,label_:i=>year?BMON[i]:((i+1===1||(i+1)%5===0)?String(i+1):'')})+'</div>';
+  out.push(ch);
+  const card=(t,rows)=>h('div',{class:'hchart'},h('div',{class:'hc-h'},h('b',{},t)),mxBars(p,rows,total));
+  out.push(h('div',{class:'hcharts',style:'grid-template-columns:repeat(auto-fit,minmax(300px,1fr))'},card('По категориям',cr),card('Для кого',pr),tr.length?card('По тегам (трата может быть в нескольких)',tr):null));
+  if(!year)out.push(h('div',{class:'field',style:'margin-top:16px'},h('div',{class:'lab'},'Выводы месяца'),ta((p.rev||{})[mo],'Куда утекли деньги, от чего можно отказаться, что получилось сэкономить','mx-rev',v=>edit(p,d=>{(d.rev||(d.rev={}))[mo]=v}),'write')));
+  return out}
+function mxRegular(p,mo){const cats=mxL(p,'c'),ppl=mxL(p,'p');const subs=p.subs||[];
+  const nin=h('input',{class:'in',id:'mxs-new',placeholder:'Например: телефон, проездной, подписка','aria-label':'Название платежа'});
+  const add=()=>{const n=nin.value.trim();if(!n){nin.focus();return}act(p,d=>{L(d,'subs').push({id:'s'+uidn(),t:n,a:0,c:'Подписки',w:'',day:1})});S.focus='mxs-new';render()};
+  nin.addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+  const have=new Set((p.exp||[]).map(e=>e.id));const todo=subs.filter(s=>+s.a>0&&!have.has('r-'+s.id+'-'+mo));
+  const out=[h('p',{class:'status'},'Платежи, которые повторяются каждый месяц: телефон, билет, подписки маркетплейсов. Заполни один раз, а потом вноси за месяц одной кнопкой.')];
+  out.push(h('div',{class:'tools',style:'max-width:640px'},nin,h('button',{class:'btn pri',onclick:add},'Добавить платёж')));
+  const mod=(id,fn)=>edit(p,d=>{const x=(d.subs||[]).find(y=>y.id===id);if(x)fn(x)});const upd=(id,fn)=>{act(p,d=>{const x=(d.subs||[]).find(y=>y.id===id);if(x)fn(x)});render()};
+  out.push(h('div',{class:'bk-list',style:'margin-top:10px;max-width:720px'},subs.map(s=>{const a=h('input',{class:'date-in',inputmode:'decimal',value:s.a||'',placeholder:'Сумма','aria-label':'Сумма',style:'width:100px'});a.addEventListener('change',()=>upd(s.id,x=>{x.a=mxNum(a.value)}));
+    const dd=h('input',{type:'number',min:1,max:31,class:'date-in',value:s.day||1,'aria-label':'День месяца',style:'width:64px'});dd.addEventListener('change',()=>upd(s.id,x=>{x.day=Math.min(31,Math.max(1,parseInt(dd.value)||1))}));
+    return h('div',{class:'bk'},h('div',{class:'fedit'},inp(s.t,'Название','mxs-'+s.id,v=>mod(s.id,x=>{x.t=v}),'grow'),a,delb(()=>{act(p,d=>{d.subs=(d.subs||[]).filter(y=>y.id!==s.id)});toast('Платёж удалён',true);render()},'Удалить платёж')),
+      h('div',{class:'meta bk-meta'},h('label',{},'Категория ',mxSel(cats.map(c=>[c.id,c.name]),s.c,v=>upd(s.id,x=>{x.c=v}),'Категория')),
+        h('label',{},'Для кого ',mxSel([['','—'],...ppl.map(c=>[c.id,c.name])],s.w||'',v=>upd(s.id,x=>{x.w=v}),'Для кого')),h('label',{},'День списания ',dd)))})));
+  if(subs.length)out.push(h('div',{class:'tools',style:'margin-top:14px'},h('button',{class:'btn pri',disabled:!todo.length,onclick:()=>{const nd=daysIn(mo);
+      act(p,d=>{todo.forEach(s=>{L(d,'exp').push({id:'r-'+s.id+'-'+mo,d:mo+'-'+pad(Math.min(nd,s.day||1)),a:+s.a,c:s.c,w:s.w||'',tg:[],t:s.t})})});toast('Внесено платежей: '+todo.length);render()}},
+      todo.length?'Внести в '+monthName(mo)+' ('+todo.length+')':'Всё внесено за '+monthName(mo))));
+  return out}
+function expView(p){const mo=S.view.mxm||(S.view.mxm=today().slice(0,7));const tab=S.view.mxt||'rec';
+  const out=head(p,'Записывай каждую трату с суммой и категорией, а в конце месяца смотри, куда ушли деньги.');
+  out.push(h('div',{class:'tools'},h('button',{class:'btn sm','aria-label':'Предыдущий месяц',onclick:()=>{S.view.mxm=shiftMonth(mo,-1);render()}},'←'),
+    h('b',{style:'text-transform:capitalize;min-width:11ch;text-align:center'},monthName(mo)),
+    h('button',{class:'btn sm','aria-label':'Следующий месяц',onclick:()=>{S.view.mxm=shiftMonth(mo,1);render()}},'→'),
+    h('button',{class:'btn sm',onclick:()=>{S.view.mxm=today().slice(0,7);render()}},'Сегодня')));
+  out.push(h('div',{class:'chips'},[['rec','Траты'],['ov','Обзор'],['reg','Регулярные платежи'],['set','Настройки']].map(([k,l])=>h('button',{class:'chip','aria-pressed':String(tab===k),onclick:()=>{S.view.mxt=k;render()}},l))));
+  if(tab==='rec')out.push(...mxRecords(p,mo));
+  else if(tab==='ov')out.push(...mxOverview(p,mo));
+  else if(tab==='reg')out.push(...mxRegular(p,mo));
+  else{const ci=h('input',{class:'date-in',value:mxCur(p),style:'width:70px','aria-label':'Валюта'});ci.addEventListener('input',()=>edit(p,d=>{d.cur=ci.value.trim()||'€'}));
+    const bi=h('input',{class:'date-in',inputmode:'decimal',value:p.budget||'',placeholder:'не задан',style:'width:110px','aria-label':'Бюджет на месяц'});bi.addEventListener('input',()=>edit(p,d=>{d.budget=mxNum(bi.value)}));
+    out.push(h('div',{class:'meta'},h('label',{},'Валюта ',ci),h('label',{},'Бюджет на месяц ',bi)),
+      h('p',{class:'status'},'Категории, «для кого» и теги можно менять: добавлять, переименовывать и удалять.'),
+      h('div',{class:'ledits'},mxListEd(p,'c','Категории'),mxListEd(p,'p','Для кого'),mxListEd(p,'t','Теги')))}
+  return out}
+function mxAdd(p,o){act(p,d=>{L(d,'exp').push(Object.assign({id:'e'+uidn(),tg:[]},o))})}
 
 /* ---------- helpers for new features ---------- */
 const L=(o,k)=>o[k]||(o[k]=[]);
