@@ -267,6 +267,19 @@ a{color:var(--accent)}
 .ymon{display:inline-flex;gap:2px}.ym{width:20px;height:20px;border-radius:4px;border:1px solid var(--line);font-size:.62rem;display:inline-flex;align-items:center;justify-content:center;color:var(--fg)}
 .mxrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mxd{color:var(--muted);font-size:.8rem;width:3.4em}.mxa{min-width:6em}
 .hf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem}
+.cell.per.on{background:#e0607e;border-color:#e0607e;color:#fff}.cell.pd,.ncell.pd{background:color-mix(in srgb,#e0607e 22%,transparent)}
+.cell.pd.on{background:var(--accent)}.pmrow .hd{max-width:180px}
+.dph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.dph{position:relative;aspect-ratio:1}
+.dph-b{width:100%;height:100%;padding:0;border:0;border-radius:8px;overflow:hidden;cursor:pointer;background:var(--line)}.dph-i{width:100%;height:100%;object-fit:cover;display:block}
+.dph-d{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55)!important;color:#fff!important;border-radius:50%;width:24px;height:24px}
+.dcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.dwk{font-size:.72rem;color:var(--muted);text-align:center;text-transform:uppercase}
+.dcell{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0;cursor:pointer;overflow:hidden;text-align:left;min-width:0}
+.dcell.today{outline:2px solid var(--accent)}.dn{position:absolute;top:3px;left:4px;font-size:.74rem;font-weight:600;z-index:2;color:var(--fg);background:color-mix(in srgb,var(--surface) 75%,transparent);border-radius:4px;padding:0 3px}
+.dth{position:absolute;inset:0;display:grid;gap:1px}.dth.n1{grid-template-columns:1fr}.dth.n2{grid-template-columns:1fr 1fr}.dth.n3,.dth.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.dt{position:relative;overflow:hidden}.dti{width:100%;height:100%;object-fit:cover;display:block}.dmore{position:absolute;inset:0;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600}
+.dcell.has:not(:has(.dth))::after{content:'';position:absolute;bottom:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lb-x{position:absolute;top:12px;right:16px;font-size:1.5rem;color:#fff;background:none;border:0;cursor:pointer}
 .setup{max-width:460px;margin:8vh auto;display:grid;gap:14px}
 .setup .in{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
 </style>
@@ -306,7 +319,7 @@ function inp(value,ph,id,onInput,cls,type){const e=h('input',{class:'in '+(cls||
 let PREF={};try{PREF=JSON.parse(localStorage.getItem('dnevnik-pref')||'{}')}catch(e){}
 const S={settings:null,pages:[],entries:{},loaded:{},cur:null,db:null,uid:null,local:false,ready:false,dirty:false,
   hist:{undo:[],redo:[]},ui:{settings:false,newPage:false},focus:null,entSub:null,
-  view:{sec:{},stab:{},topic:{},pick:null,moodEdit:false,sfilter:'',newHue:90,phEdit:false,week:null,month:today().slice(0,7),date:today(),hideDone:false,open:{},note:{},noteOpen:false,mxt:'rec',mxm:null,mxd:null,mxo:{},mxov:'month',stab:'food',swho:'all',hyear:new Date().getFullYear(),tp:{},tfilter:'all',htab:'chores',nh:{per:'day',mode:'check',goal:1,unit:''},hEdit:null,tsl:null,bk:{},bfilter:'all',byear:new Date().getFullYear(),fieldsEdit:false,q:''}};
+  view:{sec:{},stab:{},topic:{},pick:null,moodEdit:false,sfilter:'',newHue:90,phEdit:false,week:null,month:today().slice(0,7),date:today(),hideDone:false,open:{},note:{},noteOpen:false,shtab:'food',dmode:'day',dmo:null,swn:'',sgr:'all',sged:false,mxt:'rec',mxm:null,mxd:null,mxo:{},mxov:'month',swho:'all',hyear:new Date().getFullYear(),tp:{},tfilter:'all',htab:'chores',nh:{per:'day',mode:'check',goal:1,unit:''},hEdit:null,tsl:null,bk:{},bfilter:'all',byear:new Date().getFullYear(),fieldsEdit:false,q:''}};
 const TYPES={goals:{name:'Цели',def:'Цели на жизнь',desc:'Сферы жизни и цели в каждой, с отметкой прогресса.'},
   plans:{name:'Планы',def:'Планы',desc:'Списки дел по срокам: неделя, месяц, год, «когда-нибудь».'},
   notes:{name:'Заметки',def:'Заметки',desc:'Свободные записи с названием и поиском.'},
@@ -327,7 +340,7 @@ const page=()=>S.pages.find(p=>p.id===S.cur)||null;
 function visible(){const o=(S.settings&&S.settings.order)||[];const by=new Map(S.pages.map(p=>[p.id,p]));
   const a=o.map(i=>by.get(i)).filter(Boolean);for(const p of S.pages)if(!o.includes(p.id))a.push(p);return a.filter(p=>!p.archived)}
 function newPageData(type,title){const p={id:'p'+uidn(),type,title:title||TYPES[type].def,created:Date.now(),archived:false};
-  if(type==='goals')p.areas=[];if(type==='plans')p.groups=[];if(type==='tracker'){p.habits=[];p.marks={};p.vals={}}if(type==='books'){p.books=[];p.target=12}if(type==='deep')p.topics=[];if(type==='money'){p.exp=[];p.subs=[];p.rev={}}if(type==='shop'){p.gifts=[];p.wish=[];p.other=[];p.food=[]}if(type==='home'){p.habits=[];p.marks={};p.vals={};p.todos=[];p.shop=[];p.obs=''}
+  if(type==='goals')p.areas=[];if(type==='plans')p.groups=[];if(type==='tracker'){p.habits=[];p.marks={};p.vals={}}if(type==='books'){p.books=[];p.target=12}if(type==='deep')p.topics=[];if(type==='money'){p.exp=[];p.subs=[];p.rev={}}if(type==='shop'){p.gifts=[];p.wish=[];p.wt=[];p.other=[];p.food=[]}if(type==='home'){p.habits=[];p.marks={};p.vals={};p.todos=[];p.shop=[];p.obs=''}
   if(type==='study'){p.goal={result:'',deadline:'',hours:5,res:[]};p.weeks={}}
   if(type==='day')p.fields=[{id:'f1',label:'Настроение',kind:'scale'},{id:'f2',label:'Главное на сегодня',kind:'tasks'},
     {id:'f3',label:'Благодарность',kind:'long'},{id:'f4',label:'Как прошёл день',kind:'moments'}];if(type==='day')p.moods=clone(DEF_MOODS);
@@ -563,7 +576,11 @@ function notesView(p){const m=S.entries[p.id]||{};const all=Object.values(m).fil
 /* ---------- habits: daily or weekly, checks or numbers, charts ---------- */
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hper=b=>b.per==='week'?'week':'day';
-const hchart=b=>b.chart!=null?!!b.chart:b.mode==='count';
+const hnog=b=>!!b.nogoal&&b.mode!=='count';
+const hchart=b=>hnog(b)?false:(b.chart!=null?!!b.chart:b.mode==='count');
+const isPd=(p,date)=>!!(p.pd&&p.pd[date]);
+const togglePd=(p,date)=>mutate(R.page(p.id),d=>{const m=d.pd||(d.pd={});if(m[date])delete m[date];else m[date]=1});
+function lastDone(p,hb,T){let d=T;for(let i=0;i<366;i++,d=addDays(d,-1)){if(hv(p,hb,d)>0)return i===0?'сегодня':i===1?'вчера':i+' дн. назад'}return 'пока не отмечено'}
 const hmode=b=>b.mode==='count'?'count':'check';
 const hgoal=b=>(+b.goal>0?+b.goal:1);
 const raz=n=>{n=Math.abs(Math.round(n));return n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'раза':'раз'};
@@ -576,17 +593,18 @@ function setHv(p,hb,date,val){const mo=date.slice(0,7),day=+date.slice(8);
     if(val>0)cur[day]=val;else delete cur[day]})}
 const weekSum=(p,hb,ws)=>{let s=0;for(let i=0;i<7;i++)s+=hv(p,hb,addDays(ws,i));return s};
 function hdesc(hb){const g=hgoal(hb),u=hb.unit?' '+hb.unit:'';
+  if(hnog(hb))return 'без цели, просто отмечаю';
   if(hper(hb)==='day')return hmode(hb)==='count'?numTxt(g)+u+' в день':(g>1?g+' '+raz(g)+' в день':'каждый день');
   return hmode(hb)==='count'?numTxt(g)+u+' в неделю':g+' '+raz(g)+' в неделю'}
 function hStats(p,hb,mo,T){const nd=daysIn(mo);const cm=T.slice(0,7);const td=mo===cm?+T.slice(8):(mo<cm?nd:0);const g=hgoal(hb);
   if(hper(hb)==='day'){let met=0,sum=0;const days=[];
-    for(let d=1;d<=nd;d++){const v=hv(p,hb,mo+'-'+pad(d));days.push(v);if(d<=td){sum+=v;if(v>=g)met++}}
-    return{kind:'day',nd,td,days,met,sum,pct:td?Math.round(met/td*100):0}}
+    let skip=0;for(let d=1;d<=nd;d++){const dt=mo+'-'+pad(d);const v=hv(p,hb,dt);days.push(v);if(d<=td){if(hb.sport&&isPd(p,dt)&&v<g){skip++;continue}sum+=v;if(v>=g)met++}}
+    const tdE=td-skip;return{kind:'day',nd,td:tdE,days,met,sum,pct:tdE?Math.round(met/tdE*100):0}}
   const weeks=[];let ws=mondayOf(mo+'-01');const last=mo+'-'+pad(nd);
   while(ws<=last){weeks.push({ws,tot:weekSum(p,hb,ws),started:ws<=T,cur:ws===mondayOf(T)});ws=addDays(ws,7)}
   return{kind:'week',nd,td,weeks,done:weeks.filter(w=>w.started&&w.tot>=g).length,elapsed:weeks.filter(w=>w.started).length}}
 function streak(p,hb,T){const g=hgoal(hb);let d=T,n=0;if(hv(p,hb,d)<g)d=addDays(d,-1);
-  for(let i=0;i<400;i++){if(hv(p,hb,d)>=g){n++;d=addDays(d,-1)}else break}return n}
+  for(let i=0;i<400;i++){if(hv(p,hb,d)>=g){n++;d=addDays(d,-1)}else if(hb.sport&&isPd(p,d)){d=addDays(d,-1)}else break}return n}
 function addHabit(p,name,o){const id='h'+uidn();act(p,d=>{d.habits.push(Object.assign({id,name,per:'day',mode:'check',goal:1,unit:''},o||{}))});S.focus=name?null:'hn-'+id;rr()}
 function rr(){const sc=document.querySelector('.tscroll');if(sc)S.view.tsl=sc.scrollLeft;render()}
 function chipSel(opts,val,fn,label,none){const box=h('div',{class:'chips',role:'group','aria-label':label||'',style:'margin-top:0'});let cur=val;
@@ -600,21 +618,25 @@ function habitFields(o,set,pre,noChart){
   unit.addEventListener('input',()=>set('unit',unit.value.trim()));
   const chk=h('label',{},h('input',{type:'checkbox',id:pre+'c',checked:hchart(o)}),' Показывать график');
   chk.firstChild.addEventListener('change',e=>set('chart',e.target.checked));
+  const ng=h('label',{},h('input',{type:'checkbox',id:pre+'n',checked:hnog(o)}),' Без цели (просто отмечать, когда было)');
+  ng.firstChild.addEventListener('change',e=>set('nogoal',e.target.checked));
+  const sp=h('label',{},h('input',{type:'checkbox',id:pre+'s',checked:!!o.sport}),' Спортивная привычка (можно отмечать месячные)');
+  sp.firstChild.addEventListener('change',e=>set('sport',e.target.checked));
   const gl=mode==='count'?(per==='day'?'Цель в день':'Цель в неделю'):(per==='day'?'Раз в день':'Раз в неделю');
   return h('div',{class:'meta hform'},
     h('div',{class:'hf'},h('span',{class:'status'},'Период '),sel('per',per,[['day','Ежедневно'],['week','Еженедельно']])),
     h('div',{class:'hf'},h('span',{class:'status'},'Отметка '),sel('mode',mode,[['check','Клики по клеткам'],['count','Ввод числа']])),
-    h('label',{},gl+' ',goal),mode==='count'?h('label',{},'Единица ',unit):null,noChart?null:chk)}
+    mode==='check'?ng:null,hnog(o)?null:h('label',{},gl+' ',goal),mode==='count'?h('label',{},'Единица ',unit):null,hnog(o)?null:(noChart?null:chk),noChart?null:sp)}
 function hname(p,hb){const e=ta(hb.name,'Привычка','hn-'+hb.id,v=>edit(p,d=>{const x=d.habits.find(y=>y.id===hb.id);if(x)x.name=v}),'hnin');
   e.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();e.blur()}});return e}
 function habitCell(p,hb,mo,day,T){const date=mo+'-'+pad(day);const v=hv(p,hb,date);const g=hgoal(hb);const fut=date>T;
   if(hmode(hb)==='count'){const met=hper(hb)==='day'&&v>=g;
-    const i=h('input',{class:'ncell'+(v>0?' on':'')+(met?' met':'')+(fut?' fut':''),type:'text',inputmode:'decimal',value:v?numTxt(v):'',placeholder:'·',disabled:fut,title:fut?'Будущие дни отмечать нельзя':null,'aria-label':hb.name+', '+day+' число'});
+    const i=h('input',{class:'ncell'+(v>0?' on':'')+(met?' met':'')+(fut?' fut':'')+(hb.sport&&isPd(p,date)?' pd':''),type:'text',inputmode:'decimal',value:v?numTxt(v):'',placeholder:'·',disabled:fut,title:fut?'Будущие дни отмечать нельзя':null,'aria-label':hb.name+', '+day+' число'});
     i.addEventListener('change',()=>{const x=parseFloat(String(i.value).replace(',','.'));setHv(p,hb,date,isFinite(x)&&x>0?x:0);rr()});
     i.addEventListener('focus',()=>i.select());return i}
-  const multi=hper(hb)==='day'&&g>1;
-  const capped=!fut&&hper(hb)==='week'&&v===0&&weekSum(p,hb,mondayOf(date))>=Math.ceil(g);
-  const b=h('button',{class:'cell'+(v>0?' on':'')+(fut?' fut':''),'aria-label':hb.name+', '+day+' число','aria-pressed':String(v>0),disabled:fut||capped,title:fut?'Будущие дни отмечать нельзя':(capped?'На этой неделе цель уже выполнена':null)},multi&&v?String(v):'');
+  const multi=hper(hb)==='day'&&g>1&&!hnog(hb);
+  const capped=!fut&&!hnog(hb)&&hper(hb)==='week'&&v===0&&weekSum(p,hb,mondayOf(date))>=Math.ceil(g);
+  const b=h('button',{class:'cell'+(v>0?' on':'')+(fut?' fut':'')+(hb.sport&&isPd(p,date)?' pd':''),'aria-label':hb.name+', '+day+' число','aria-pressed':String(v>0),disabled:fut||capped,title:fut?'Будущие дни отмечать нельзя':(capped?'На этой неделе цель уже выполнена':null)},multi&&v?String(v):'');
   b.addEventListener('click',()=>{if(fut||capped)return;setHv(p,hb,date,multi?(v>=g?0:v+1):(v>0?0:1));rr()});return b}
 function trackerView(p){const mo=S.view.month;const nd=daysIn(mo);const T=today();const cm=T.slice(0,7);const tdy=mo===cm?+T.slice(8):0;
   const out=head(p,p.type==='home'?'Регулярные домашние дела: отмечай, что сделано. Сегодняшний день выделен цветом.':'Привычка бывает на день или на неделю, с отметкой клеткой или числом. Сегодняшний день выделен цветом.');
@@ -626,10 +648,10 @@ function trackerView(p){const mo=S.view.month;const nd=daysIn(mo);const T=today(
   const nh=S.view.nh;
   const nin=h('input',{class:'in',id:'hnew',placeholder:'Название новой привычки','aria-label':'Название новой привычки',value:nh.name||''});
   nin.addEventListener('input',()=>{nh.name=nin.value});
-  const addNew=()=>{const n=(nin.value||'').trim();if(!n){nin.focus();return}addHabit(p,n,{per:nh.per,mode:nh.mode,goal:nh.goal||1,unit:nh.unit||'',chart:hchart(nh)});S.view.nh={per:'day',mode:'check',goal:1,unit:''}};
+  const addNew=()=>{const n=(nin.value||'').trim();if(!n){nin.focus();return}addHabit(p,n,{per:nh.per,mode:nh.mode,goal:nh.goal||1,unit:nh.unit||'',chart:hchart(nh),nogoal:!!nh.nogoal,sport:!!nh.sport});S.view.nh={per:'day',mode:'check',goal:1,unit:''}};
   nin.addEventListener('keydown',e=>{if(e.key==='Enter')addNew()});
   const form=h('div',{class:'field',style:'max-width:640px'},h('div',{class:'lab'},'Новая привычка'),nin,
-    habitFields(nh,(k,v)=>{nh[k]=v;if(k==='per'||k==='mode')delete nh.chart;if(k==='per'||k==='mode')render()},'nh-',p.type==='home'),
+    habitFields(nh,(k,v)=>{nh[k]=v;if(k==='per'||k==='mode')delete nh.chart;if(k==='per'||k==='mode'||k==='nogoal')render()},'nh-',p.type==='home'),
     h('div',{class:'tools',style:'margin-top:8px'},h('button',{class:'btn pri',onclick:addNew},'Добавить привычку')));
   if(!p.habits.length){out.push(emptyBox('Добавь первую привычку','Выбери готовую или настрой свою ниже: период, цель и способ отметки.',PRE.map(x=>x[0]),n=>addHabit(p,n,PRE.find(x=>x[0]===n)[1])));out.push(form);return out}
   const dayHead=Array.from({length:nd},(_,i)=>{const d=i+1;const dt=parseD(mo+'-'+pad(d));
@@ -638,15 +660,19 @@ function trackerView(p){const mo=S.view.month;const nd=daysIn(mo);const T=today(
     return h('tr',{},h('td',{class:'hn'},h('div',{style:'display:flex;align-items:center;gap:2px'},
         hname(p,hb),
         h('button',{class:'icon neutral',title:'Настроить привычку','aria-label':'Настроить привычку',onclick:()=>{S.view.hEdit=S.view.hEdit===hb.id?null:hb.id;rr();setTimeout(()=>{const e=document.getElementById('hedit');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'})},40)}},'⚙')),
-        h('small',{class:'hd'},hdesc(hb))),
+        h('small',{class:'hd'},hdesc(hb)+(hnog(hb)?' · последний раз: '+lastDone(p,hb,T):'')+(hb.sport?' · спорт':''))),
       Array.from({length:nd},(_,i)=>{const d=i+1;const dt=parseD(mo+'-'+pad(d));
         return h('td',{class:d===tdy?'today':''},habitCell(p,hb,mo,d,T))}))});
+  const lastSp=p.habits.reduce((a,hb,i)=>hb.sport?i:a,-1);
+  if(lastSp>=0)rows.splice(lastSp+1,0,h('tr',{class:'pmrow'},h('td',{class:'hn'},h('b',{},'Месячные'),h('small',{class:'hd'},'дни без нагрузки: спортивные привычки их не считают')),
+    Array.from({length:nd},(_,i)=>{const d=i+1;const dt=mo+'-'+pad(d);const on=isPd(p,dt);const fut=dt>T;
+      return h('td',{class:d===tdy?'today':''},h('button',{class:'cell per'+(on?' on':''),disabled:fut,'aria-pressed':String(on),'aria-label':'Месячные, '+d+' число',title:fut?'Будущие дни отмечать нельзя':null,onclick:()=>{togglePd(p,dt);rr()}}))})));
   const sc=h('div',{class:'tscroll'},h('table',{class:'tgrid'},h('thead',{},h('tr',{},h('th',{class:'hn'},'Привычка'),dayHead)),h('tbody',{},rows)));
   out.push(sc);
   requestAnimationFrame(()=>{sc.scrollLeft=S.view.tsl!=null?S.view.tsl:(tdy?Math.max(0,(tdy-4)*46):0)});
   const eh=S.view.hEdit&&p.habits.find(x=>x.id===S.view.hEdit);
   if(eh)out.push(h('div',{class:'field',id:'hedit'},h('div',{class:'lab'},'Настройки: '+(eh.name||'привычка')),
-    habitFields(eh,(k,v)=>{const f=d=>{const x=d.habits.find(y=>y.id===eh.id);if(x)x[k]=v};if(k==='per'||k==='mode'||k==='chart'){act(p,f);rr()}else edit(p,f)},'he-',p.type==='home'),
+    habitFields(eh,(k,v)=>{const f=d=>{const x=d.habits.find(y=>y.id===eh.id);if(x)x[k]=v};if(k==='per'||k==='mode'||k==='chart'||k==='nogoal'||k==='sport'){act(p,f);rr()}else edit(p,f)},'he-',p.type==='home'),
     h('div',{class:'tools',style:'margin-top:8px'},
       [['↑ Выше',-1],['↓ Ниже',1]].map(([l,dx])=>{const i=p.habits.findIndex(x=>x.id===eh.id);return h('button',{class:'btn quiet sm',disabled:i+dx<0||i+dx>=p.habits.length,
         onclick:()=>{act(p,d=>{const a=d.habits;const k=a.findIndex(x=>x.id===eh.id);const j=k+dx;if(j<0||j>=a.length)return;[a[k],a[j]]=[a[j],a[k]]});rr()}},l)}),
@@ -720,12 +746,16 @@ function fieldsPanel(p){const mv=(i,dx)=>{act(p,d=>{const a=d.fields;const j=i+d
     h('div',{class:'fedit'},nin,sel,h('button',{class:'btn sm',onclick:add},'Добавить')))}
 function dayView(p){const m=S.entries[p.id]||{};const date=S.view.date;const e=m[date]||null;const t=today();
   const out=head(p,'Одна запись на дату. Поля можно переименовать, переставить, добавить свои.');
+  const dm=S.view.dmode||'day';
+  out.push(h('div',{class:'chips'},[['day','День'],['month','Месяц с фото']].map(([k,l])=>h('button',{class:'chip','aria-pressed':String(dm===k),onclick:()=>{S.view.dmode=k;if(k==='month')S.view.dmo=S.view.date.slice(0,7);render()}},l))));
+  if(dm==='month'){out.push(...dayMonth(p));return out}
   const jump=h('input',{type:'date',class:'date-in',value:date,'aria-label':'Перейти к дате',onchange:ev=>{if(ev.target.value){S.view.date=ev.target.value;render()}}});
   out.push(h('div',{class:'daynav'},h('button',{class:'btn sm','aria-label':'Предыдущий день',onclick:()=>{S.view.date=addDays(date,-1);render()}},'←'),
     h('h2',{},fmtLong(date)+(date===t?' · сегодня':'')),h('button',{class:'btn sm','aria-label':'Следующий день',onclick:()=>{S.view.date=addDays(date,1);render()}},'→'),
     jump,date!==t?h('button',{class:'btn quiet sm',onclick:()=>{S.view.date=t;render()}},'Сегодня'):null));
   p.fields.forEach(f=>out.push(fieldEl(p,date,f,e)));
   if(!p.fields.length)out.push(emptyBox('Полей пока нет','Добавь первое поле ниже: оценка дня, список дел или свободный текст.',[],null));
+  out.push(dayPhotos(p,date,e));
   out.push(h('div',{class:'tools',style:'margin-top:20px'},h('button',{class:'btn quiet sm',onclick:()=>{S.view.fieldsEdit=!S.view.fieldsEdit;render()}},S.view.fieldsEdit?'Готово':'Настроить поля')));
   if(S.view.fieldsEdit)out.push(fieldsPanel(p));
   return out}
@@ -1008,8 +1038,9 @@ function yearStats(p,hb,Y,T){const g=hgoal(hb),last=Y+'-12-31'<T?Y+'-12-31':T;co
   if(first0>T)return null;let first=null;
   for(let d=first0;d<=last;d=addDays(d,1)){if(hv(p,hb,d)>0){first=d;break}}
   if(!first)return{empty:true};
+  if(hnog(hb)){const cnt=Array(12).fill(0);let sm=0;for(let d=first;d<=last;d=addDays(d,1)){if(hv(p,hb,d)>0){sm++;cnt[+d.slice(5,7)-1]++}}return{nogoal:true,sum:sm,cnt}}
   const mm=Array.from({length:12},()=>({n:0,met:0}));let n=0,met=0,sum=0,best=0,run=0;
-  if(hper(hb)==='day'){for(let d=first;d<=last;d=addDays(d,1)){const v=hv(p,hb,d);const m=+d.slice(5,7)-1;n++;mm[m].n++;sum+=v;
+  if(hper(hb)==='day'){for(let d=first;d<=last;d=addDays(d,1)){const v=hv(p,hb,d);const m=+d.slice(5,7)-1;if(hb.sport&&isPd(p,d)&&v<g)continue;n++;mm[m].n++;sum+=v;
       if(v>=g){met++;mm[m].met++;run++;if(run>best)best=run}else run=0}}
   else{for(let ws=mondayOf(first);ws<=last;ws=addDays(ws,7)){const tot=weekSum(p,hb,ws);const dm=ws<first0?0:+ws.slice(5,7)-1;n++;mm[dm].n++;sum+=tot;
       if(tot>=g){met++;mm[dm].met++;run++;if(run>best)best=run}else run=0}}
@@ -1019,6 +1050,8 @@ function yearSummary(p){const T=today();const CY=+T.slice(0,4);const Y=S.view.hy
   const rows=p.habits.map(hb=>{const s=yearStats(p,hb,Y,T);
     const nm=h('td',{class:'hn'},h('b',{},hb.name||'Без названия'),h('small',{class:'hd'},hdesc(hb)));
     if(!s||s.empty)return h('tr',{},nm,h('td',{colspan:5,class:'ydim'},s?'Нет отметок за этот год':'Год ещё не начался'));
+    if(s.nogoal){const mx=Math.max(1,...s.cnt);return h('tr',{},nm,h('td',{},'отметок: '+s.sum),h('td',{},'–'),h('td',{},s.sum+' '+raz(s.sum)),h('td',{},'–'),
+      h('td',{},h('span',{class:'ymon','aria-label':'По месяцам'},s.cnt.map((c,i)=>h('span',{class:'ym',title:BMON[i]+': '+c,style:c?'background:color-mix(in srgb,var(--accent) '+Math.max(12,Math.round(c/mx*100))+'%,transparent)':''},BMON[i][0].toUpperCase())))))}
     const pct=Math.round(s.met/s.n*100);const unit=s.week?'нед.':'дн.';
     const tot=hmode(hb)==='count'?numTxt(s.sum)+u(hb):numTxt(s.sum)+' '+(s.week?'раз':'отм.');
     const avg=hmode(hb)==='count'&&!s.week?' (в среднем '+numTxt(s.sum/s.n)+' в день)':'';
@@ -1030,41 +1063,64 @@ function yearSummary(p){const T=today();const CY=+T.slice(0,4);const Y=S.view.hy
       h('button',{class:'btn sm','aria-label':'Следующий год',onclick:()=>{S.view.hyear=Y+1;rr()}},'→'),
       Y!==CY?h('button',{class:'btn quiet sm',onclick:()=>{S.view.hyear=CY;rr()}},'К текущему'):null),
     h('div',{class:'tscroll'},h('table',{class:'ysum'},h('thead',{},h('tr',{},['Привычка','Выполнено','Процент','Всего','Лучшая серия','По месяцам'].map(x=>h('th',{},x)))),h('tbody',{},rows))),
-    h('p',{class:'status'},'Считается со дня первой отметки в году. Привычка выполнена за день или неделю, если достигнута цель. Цвет месяца тем гуще, чем больше выполнено.'))}
+    h('p',{class:'status'},'Считается со дня первой отметки в году. Привычка выполнена за день или неделю, если достигнута цель. Цвет месяца тем гуще, чем больше выполнено. Дни месячных у спортивных привычек в процент не входят.'))}
 
 /* ---------- purchases ---------- */
 const SHT=[['food','Продукты'],['gifts','Подарки'],['wish','Хотелки'],['other','Другое']];
 const homePage=()=>S.pages.find(x=>x.type==='home');
 const priceOf=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isFinite(x)?x:0};
-function richList(p,key,who){const items=p[key]||[];const nin=h('input',{class:'in',id:'rl-new-'+key,placeholder:who?'Что подарить':'Что хочется','aria-label':'Название'});
+function wishTopicEd(p,gk){const items=p[gk]||[];const nin=h('input',{class:'in',id:'wt-new',placeholder:'Новая тема, например: для дома, техника, одежда','aria-label':'Новая тема'});
+  const add=()=>{const n=nin.value.trim();if(!n){nin.focus();return}act(p,d=>{L(d,gk).push({id:'g'+uidn(),name:n})});S.focus='wt-new';render()};
+  nin.addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+  return h('div',{class:'field',style:'max-width:640px'},h('div',{class:'lab'},'Темы хотелок'),
+    items.map(it=>h('div',{class:'fedit'},inp(it.name,'Название темы','wt-'+it.id,v=>edit(p,d=>{const x=(d[gk]||[]).find(y=>y.id===it.id);if(x)x.name=v})),
+      delb(()=>{act(p,d=>{d[gk]=(d[gk]||[]).filter(y=>y.id!==it.id);(d.wish||[]).forEach(w=>{if(w.g===it.id)w.g=''})});toast('Тема удалена: '+it.name,true);render()},'Удалить тему: '+it.name))),
+    h('div',{class:'tools'},nin,h('button',{class:'btn sm',onclick:add},'Добавить тему')))}
+function richList(p,key,who,gk){const items=p[key]||[];const GR=gk?(p[gk]||[]):[];
+  const nin=h('input',{class:'in',id:'rl-new-'+key,placeholder:who?'Что подарить':'Что хочется','aria-label':'Название'});
   const win=who?h('input',{class:'in',id:'rl-who-'+key,placeholder:'Кому','aria-label':'Кому'}):null;
-  const add=()=>{const n=nin.value.trim();if(!n){nin.focus();return}const w=win?win.value.trim():'';act(p,d=>{L(d,key).push({id:'r'+uidn(),t:n,who:w,price:'',url:'',note:'',done:false})});S.focus='rl-new-'+key;render()};
+  const add=()=>{const n=nin.value.trim();if(!n){nin.focus();return}const w=win?win.value.trim():'';const g=gk?(S.view.swn||''):'';
+    act(p,d=>{L(d,key).push({id:'r'+uidn(),t:n,who:w,g,price:'',url:'',note:'',done:false})});S.focus='rl-new-'+key;render()};
   [nin,win].forEach(i=>i&&i.addEventListener('keydown',e=>{if(e.key==='Enter')add()}));
+  const gOk=id=>GR.some(g=>g.id===id);
   const people=who?[...new Set(items.map(i=>(i.who||'').trim()).filter(Boolean))]:[];let fw=S.view.swho||'all';if(fw!=='all'&&!people.includes(fw))fw='all';
-  const shown=items.filter(i=>fw==='all'||(i.who||'').trim()===fw);
-  const sorted=[...shown.filter(i=>!i.done),...shown.filter(i=>i.done)];const open=shown.filter(i=>!i.done);const sum=open.reduce((s,i)=>s+priceOf(i.price),0);
+  let fg=S.view.sgr||'all';if(fg!=='all'&&fg!=='none'&&!gOk(fg))fg='all';
+  const inG=i=>fg==='all'||(fg==='none'?!gOk(i.g):i.g===fg);
+  const shown=items.filter(i=>(fw==='all'||(i.who||'').trim()===fw)&&(!gk||inG(i)));
+  const open=shown.filter(i=>!i.done);const sum=open.reduce((s,i)=>s+priceOf(i.price),0);
   const mod=(id,fn)=>edit(p,d=>{const x=(d[key]||[]).find(y=>y.id===id);if(x)fn(x)});
+  const rowOf=i=>h('div',{class:'bk'+(i.done?' ck-done':'')},
+    h('div',{class:'fedit'},chkb(i.done,v=>{act(p,d=>{const x=(d[key]||[]).find(y=>y.id===i.id);if(x)x.done=v});render()},(who?'Куплено: ':'Получено: ')+i.t),
+      inp(i.t,'Название','rl-'+i.id,v=>mod(i.id,x=>{x.t=v}),'grow'),
+      who?h('span',{style:'width:110px'},inp(i.who,'Кому','rw-'+i.id,v=>mod(i.id,x=>{x.who=v}),'date-in')):null,
+      h('span',{style:'width:80px'},inp(i.price,'Цена','rp-'+i.id,v=>mod(i.id,x=>{x.price=v}),'date-in')),
+      delb(()=>{act(p,d=>{d[key]=(d[key]||[]).filter(y=>y.id!==i.id)});toast('Удалено: '+i.t,true);render()},'Удалить: '+i.t)),
+    h('div',{class:'fedit'},inp(i.url,'Ссылка','ru-'+i.id,v=>mod(i.id,x=>{x.url=v}),'grow'),
+      okUrl(i.url)?h('a',{href:i.url.trim(),target:'_blank',rel:'noopener noreferrer',class:'btn quiet sm'},'Открыть'):null,
+      inp(i.note,'Заметка: размер, цвет, где видела','rn-'+i.id,v=>mod(i.id,x=>{x.note=v}),'grow')),
+    GR.length?chipSel(GR.map(g=>[g.id,g.name]),gOk(i.g)?i.g:'',v=>{act(p,d=>{const x=(d[key]||[]).find(y=>y.id===i.id);if(x)x.g=v});render()},'Тема',true):null);
+  const ord=a=>[...a.filter(i=>!i.done),...a.filter(i=>i.done)];
+  let body;
+  if(gk&&GR.length&&fg==='all'){const parts=[...GR.map(g=>[g.name,shown.filter(i=>i.g===g.id)]),['Без темы',shown.filter(i=>!gOk(i.g))]].filter(x=>x[1].length);
+    body=parts.map(([n,l])=>h('div',{},h('h3',{class:'bk-gh'},n+' · '+l.length),h('div',{class:'bk-list',style:'margin-top:6px;max-width:720px'},ord(l).map(rowOf))))}
+  else body=[h('div',{class:'bk-list',style:'margin-top:10px;max-width:720px'},ord(shown).map(rowOf))];
   return h('div',{},h('div',{class:'tools',style:'max-width:640px'},nin,win,h('button',{class:'btn pri',onclick:add},'Добавить')),
+    gk&&GR.length?h('div',{class:'hf',style:'margin-top:8px'},h('span',{class:'status'},'Тема новой хотелки '),chipSel(GR.map(g=>[g.id,g.name]),S.view.swn||'',v=>{S.view.swn=v},'Тема новой хотелки',true)):null,
     people.length?h('div',{class:'chips'},[['all','Все'],...people.map(x=>[x,x])].map(([k,l])=>h('button',{class:'chip','aria-pressed':String(fw===k),onclick:()=>{S.view.swho=k;render()}},l))):null,
-    h('div',{class:'bk-list',style:'margin-top:10px;max-width:720px'},sorted.map(i=>h('div',{class:'bk'+(i.done?' ck-done':'')},
-      h('div',{class:'fedit'},chkb(i.done,v=>{act(p,d=>{const x=(d[key]||[]).find(y=>y.id===i.id);if(x)x.done=v});render()},(who?'Куплено: ':'Получено: ')+i.t),
-        inp(i.t,'Название','rl-'+i.id,v=>mod(i.id,x=>{x.t=v}),'grow'),
-        who?h('span',{style:'width:110px'},inp(i.who,'Кому','rw-'+i.id,v=>mod(i.id,x=>{x.who=v}),'date-in')):null,
-        h('span',{style:'width:80px'},inp(i.price,'Цена','rp-'+i.id,v=>mod(i.id,x=>{x.price=v}),'date-in')),
-        delb(()=>{act(p,d=>{d[key]=(d[key]||[]).filter(y=>y.id!==i.id)});toast('Удалено: '+i.t,true);render()},'Удалить: '+i.t)),
-      h('div',{class:'fedit'},inp(i.url,'Ссылка','ru-'+i.id,v=>mod(i.id,x=>{x.url=v}),'grow'),
-        okUrl(i.url)?h('a',{href:i.url.trim(),target:'_blank',rel:'noopener noreferrer',class:'btn quiet sm'},'Открыть'):null,
-        inp(i.note,'Заметка: размер, цвет, где видела','rn-'+i.id,v=>mod(i.id,x=>{x.note=v}),'grow'))))),
-    !items.length?h('p',{class:'status'},'Пока пусто'):h('p',{class:'status',style:'margin-top:10px'},'Осталось: '+open.length+(sum?'. Примерная сумма: '+numTxt(sum):'')))}
-function shopView(p){const tab=S.view.stab||'food';const hp=homePage();const fp=hp||p,fk=hp?'shop':'food';
+    gk&&GR.length?h('div',{class:'chips'},h('span',{class:'status',style:'align-self:center'},'Тема:'),[['all','Все'],...GR.map(g=>[g.id,g.name]),['none','Без темы']].map(([k,l])=>h('button',{class:'chip','aria-pressed':String(fg===k),onclick:()=>{S.view.sgr=k;render()}},l))):null,
+    ...body,
+    !items.length?h('p',{class:'status'},'Пока пусто'):h('p',{class:'status',style:'margin-top:10px'},'Осталось: '+open.length+(sum?'. Примерная сумма: '+numTxt(sum):'')),
+    gk?h('div',{class:'tools',style:'margin-top:14px'},h('button',{class:'btn quiet sm',onclick:()=>{S.view.sged=!S.view.sged;render()}},S.view.sged?'Готово':'Настроить темы хотелок')):null,
+    gk&&S.view.sged?wishTopicEd(p,gk):null)}
+function shopView(p){const tab=S.view.shtab||'food';const hp=homePage();const fp=hp||p,fk=hp?'shop':'food';
   const op=(pg,k)=>(pg[k]||[]).filter(i=>!i.done).length;
   const cnt={food:op(fp,fk),gifts:op(p,'gifts'),wish:op(p,'wish'),other:op(p,'other')};
   const out=head(p,'Продукты, подарки, хотелки и всё, что нужно купить, в одном месте.');
-  out.push(h('div',{class:'chips'},SHT.map(([k,l])=>h('button',{class:'chip','aria-pressed':String(tab===k),onclick:()=>{S.view.stab=k;render()}},l+' · '+cnt[k]))));
+  out.push(h('div',{class:'chips'},SHT.map(([k,l])=>h('button',{class:'chip','aria-pressed':String(tab===k),onclick:()=>{S.view.shtab=k;render()}},l+' · '+cnt[k]))));
   if(tab==='food'){out.push(h('p',{class:'status'},hp?'Этот список общий со вкладкой «Покупки» на странице «'+(hp.title||'Дом')+'»: отметки видны в обоих местах.':'Страницы «Дом» пока нет, поэтому список хранится здесь. Если создашь «Дом», продукты на нём станут общим списком.'));
     out.push(checkList(fp,fk,'Что купить из продуктов'))}
   else if(tab==='gifts')out.push(richList(p,'gifts',true));
-  else if(tab==='wish')out.push(richList(p,'wish',false));
+  else if(tab==='wish')out.push(richList(p,'wish',false,'wt'));
   else out.push(checkList(p,'other','Что ещё нужно'));
   return out}
 
@@ -1189,6 +1245,45 @@ function expView(p){const mo=S.view.mxm||(S.view.mxm=today().slice(0,7));const t
       h('div',{class:'ledits'},mxListEd(p,'c','Категории'),mxListEd(p,'p','Для кого'),mxListEd(p,'t','Теги')))}
   return out}
 function mxAdd(p,o){act(p,d=>{L(d,'exp').push(Object.assign({id:'e'+uidn(),tg:[]},o))})}
+
+/* ---------- day photos and month overview ---------- */
+async function imgBytes(file,max,q){const bm=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bm.width,bm.height));const w=Math.max(1,Math.round(bm.width*k)),hh=Math.max(1,Math.round(bm.height*k));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=hh;cv.getContext('2d').drawImage(bm,0,0,w,hh);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));return new Uint8Array(await blob.arrayBuffer())}
+async function addDayPhotos(p,date,files){
+  if(!S.db||!S.db.putFile||typeof fileUrl!=='function'){toast('Фото можно добавлять в версии дневника на GitHub');return}
+  let n=0;
+  for(const f of files){try{toast('Загружаю фото '+(n+1)+' из '+files.length+'…');const id=uidn();const full=await imgBytes(f,1600,.85),th=await imgBytes(f,360,.8);
+    const pf='files/day-'+id+'.jpg',pt='files/day-'+id+'-t.jpg';await S.db.putFile(pf,full);await S.db.putFile(pt,th);
+    mutate(R.entry(p.id,date),d=>{L(d,'photos').push({id,p:pf,t:pt,ct:'image/jpeg'});d.updated=Date.now()},{init:{date,values:{},updated:Date.now()}});n++}
+    catch(e){toast('Не удалось добавить «'+f.name+'». Подойдёт обычная картинка JPG или PNG')}}
+  if(n)toast(n===1?'Фото добавлено':'Добавлено фото: '+n);render()}
+function thumbImg(ph,cls){if(typeof fileUrl!=='function')return null;const img=h('img',{class:cls,alt:'Фото дня',hidden:true});
+  fileUrl({p:ph.t||ph.p,ct:'image/jpeg'}).then(u=>{img.src=u;img.hidden=false}).catch(()=>{});return img}
+function lightbox(ph){const ov=h('div',{class:'lb',role:'dialog','aria-label':'Фото'},h('button',{class:'lb-x','aria-label':'Закрыть'},'✕'));
+  const kd=e=>{if(e.key==='Escape')close()};const close=()=>{ov.remove();document.removeEventListener('keydown',kd)};
+  ov.addEventListener('click',close);document.addEventListener('keydown',kd);document.body.appendChild(ov);
+  fileUrl({p:ph.p,ct:'image/jpeg'}).then(u=>{ov.insertBefore(h('img',{src:u,alt:'Фото дня'}),ov.firstChild)}).catch(()=>{toast('Не удалось открыть фото');close()})}
+function dayPhotos(p,date,e){const ph=(e&&e.photos)||[];const f=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true,id:'dph'});
+  f.addEventListener('change',()=>{const fs=[...(f.files||[])];f.value='';if(fs.length)addDayPhotos(p,date,fs)});
+  return h('div',{class:'field'},h('div',{class:'lab'},'Фото дня'),
+    ph.length?h('div',{class:'dph-grid'},ph.map(x=>h('div',{class:'dph'},h('button',{type:'button',class:'dph-b','aria-label':'Открыть фото',onclick:()=>lightbox(x)},thumbImg(x,'dph-i')),
+      h('button',{class:'icon dph-d','aria-label':'Убрать фото',onclick:()=>{mutate(R.entry(p.id,date),d=>{d.photos=(d.photos||[]).filter(y=>y.id!==x.id);d.updated=Date.now()});toast('Фото убрано',true);render()}},'✕')))):null,
+    f,h('button',{class:'btn sm',type:'button',style:ph.length?'margin-top:10px':'',onclick:()=>f.click()},'+ Добавить фото'))}
+function dayMonth(p){const mo=S.view.dmo||S.view.date.slice(0,7);const m=S.entries[p.id]||{};const T=today();const nd=daysIn(mo);const lead=(parseD(mo+'-01').getDay()+6)%7;
+  const cells=[];for(let i=0;i<lead;i++)cells.push(h('span',{'aria-hidden':'true'}));
+  for(let d=1;d<=nd;d++){const date=mo+'-'+pad(d);const e=m[date];const ph=(e&&e.photos)||[];
+    cells.push(h('button',{type:'button',class:'dcell'+(date===T?' today':'')+(e?' has':''),'aria-label':fmtLong(date)+(ph.length?', фото: '+ph.length:''),
+      onclick:()=>{S.view.date=date;S.view.dmode='day';render()}},
+      h('span',{class:'dn'},String(d)),
+      ph.length?h('span',{class:'dth n'+Math.min(ph.length,4)},ph.slice(0,4).map((x,i)=>h('span',{class:'dt'},thumbImg(x,'dti'),i===3&&ph.length>4?h('span',{class:'dmore'},'+'+(ph.length-3)):null))):null))}
+  const total=Object.keys(m).filter(k=>k.startsWith(mo)).reduce((s,k)=>s+((m[k].photos||[]).length),0);
+  return [h('div',{class:'tools'},h('button',{class:'btn sm','aria-label':'Предыдущий месяц',onclick:()=>{S.view.dmo=shiftMonth(mo,-1);render()}},'←'),
+      h('b',{style:'text-transform:capitalize;min-width:11ch;text-align:center'},monthName(mo)),
+      h('button',{class:'btn sm','aria-label':'Следующий месяц',onclick:()=>{S.view.dmo=shiftMonth(mo,1);render()}},'→'),
+      h('button',{class:'btn sm',onclick:()=>{S.view.dmo=today().slice(0,7);render()}},'Сегодня')),
+    h('p',{class:'status'},total?'Фото за месяц: '+total+'. Нажми на день, чтобы открыть запись.':'Фото за этот месяц пока нет. Нажми на день, чтобы открыть запись и добавить фото.'),
+    h('div',{class:'dcal'},['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(w=>h('span',{class:'dwk'},w)),cells)]}
 
 /* ---------- helpers for new features ---------- */
 const L=(o,k)=>o[k]||(o[k]=[]);
